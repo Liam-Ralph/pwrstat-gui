@@ -281,6 +281,7 @@ def darken_color(color_raw):
     less than 5, set it to 5, lightening it.
 
     :param color_raw: The color to be darkened.
+    :return: A darkened (or possible lightened) color.
     """
 
     # Convert Hex Code to RGB
@@ -1356,7 +1357,7 @@ def reset_settings(reload_windows_flag = True):
     """
     Reset all user settings to defaults. Save default settings to settings file.
 
-    :reload_windows_flag: Whether to run reload_windows(). False when run from
+    :param reload_windows_flag: Whether to run reload_windows(). False when run from
     main window (windows don't exist yet).
     """
 
