@@ -17,35 +17,27 @@
 
 # Imports
 
-# Tkinter
-
-import tkinter
-import tkinter.filedialog
-from tkinter import colorchooser
-from tkinter import messagebox
-from tkinter import ttk
-import tkinterweb
-
-# System
-
-import os
-import setproctitle
-import subprocess
-import sys
-
-# Pillow Imaging Library
-
-from PIL import Image, ImageTk
-
-# Others
+# Standard Library
 
 import csv
 import datetime
-import markdown
+import os
 import re
+import subprocess
+import sys
 import threading
 import time
+import tkinter
+import tkinter.filedialog
+from tkinter import (colorchooser, messagebox, ttk)
 import traceback
+
+# Third Party
+
+import markdown
+from PIL import Image, ImageTk
+import setproctitle
+import tkinterweb
 
 
 # Username
@@ -56,7 +48,8 @@ USERNAME = os.getlogin()
 
 # Paths
 
-absolute_paths = True
+ABSOLUTE_PATHS = False
+STATS_LIST_LENGTH = 20
 
 global PATH_DATA
 global PATH_IMAGES
@@ -64,7 +57,7 @@ global PATH_DOC
 global PATH_LICENSE
 global PATH_SETTINGS
 
-if absolute_paths:
+if ABSOLUTE_PATHS:
 
     PATH_DATA = "/usr/share/pwrstat-gui/data"
     PATH_IMAGES = "/usr/share/pwrstat-gui/images"
@@ -1480,10 +1473,10 @@ def update_graph():
                 width = graph.winfo_width()
                 height = graph.winfo_height()
                 max_time = stats_list[-1][0]
-                if len(stats_list) == 60:
+                if len(stats_list) == STATS_LIST_LENGTH:
                     time_width = max_time - stats_list[0][0]
                 else:
-                    time_width = 60 * sampling_interval
+                    time_width = STATS_LIST_LENGTH * sampling_interval
 
                 if prev_width != width or prev_height != height:
                 # If (prev_width exists and has changed) or (prev_width does not exist)
@@ -1674,8 +1667,8 @@ def update_status():
 
                     stats_list.append([time.time(), int(values[4])])
 
-                    if len(stats_list) > 60:
-                        stats_list = stats_list[-60:]
+                    if len(stats_list) > STATS_LIST_LENGTH:
+                        stats_list = stats_list[-STATS_LIST_LENGTH:]
 
                     # Update Main Window Values
 

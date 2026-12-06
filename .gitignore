@@ -17,3 +17,6 @@ wheels/
 *.deb
 *.rpm
 *.pkg.tar.zst
+
+# Settings File
+/src/data/settings.conf
