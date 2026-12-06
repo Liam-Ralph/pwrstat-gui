@@ -3,7 +3,7 @@
 ### Version 1.4.1
 ### Updated August 2026
 
-<br/>
+<br>
 
 ## Description
 
@@ -13,7 +13,7 @@ command `sudo pwrstat -status` to gather information from
 the UPS. Can also log gathered information in a CSV file.
 Not affiliated with CyberPower.
 
-<br/>
+<br>
 
 ## Requirements
 
@@ -54,13 +54,13 @@ This application uses approximately 25 MiB of memory.
 This application uses approximately 20 MiB of storage,
 varying by distro.
 
-<br/>
+<br>
 
 ## Installation
 
 Packages can be found on this respository's GitHub page under releases.
 
-<br/>
+<br>
 
 ## Packaging
 
@@ -85,7 +85,7 @@ run `compile.sh` if you haven't already.
    will be changed to signify an LTS version.
 
 
-<br/>
+<br>
 
 ## Operating System Support
 
@@ -102,7 +102,7 @@ antiX. Below is a list of distros with confirmed support.
 |                   |43     |
 |Arch               |       |
 
-</br>
+<br>
 
 Bazzite should be supported, but you may need to run `xhost +local:pwrstat-gui`
 after installing.
