@@ -38,3 +38,5 @@ install -Dm644 README.md pkg/usr/share/doc/pwrstat-gui/README.md
 install -Dm644 CHANGELOG.md pkg/usr/share/doc/pwrstat-gui/CHANGELOG.md
 install -Dm644 logo.svg pkg/usr/share/icons/hicolor/scalable/apps/pwrstat-gui.svg
 install -Dm644 LICENSE pkg/usr/share/licenses/pwrstat-gui/LICENSE
+install -Dm644 pkg/resources/com.liam-ralph.pwrstat-gui.policy \
+    "pkg/usr/share/polkit-1/actions/pwrstat-gui/com.liam-ralph.pwrstat-gui.policy"

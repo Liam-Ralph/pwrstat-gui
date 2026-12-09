@@ -6,7 +6,7 @@ pkgdesc="A GUI for CyperPower PowerPanel on Linux."
 arch=(x86_64)
 url="https://github.com/liam-ralph/pwrstat-gui"
 license=("GPL-3.0-or-later")
-depends=("qt6-base>=6.7" "qt6-charts>=6.7" licenses)
+depends=("qt6-base>=6.7" "qt6-charts>=6.7" polkit licenses)
 source=("$pkgname-$pkgver.tar.gz")
 sha256sums=(SHA256SUM)
 
@@ -22,6 +22,8 @@ package() {
         "$pkgdir/usr/share/doc/pwrstat-gui/CHANGELOG.md"
     install -Dm644 usr/share/icons/hicolor/scalable/apps/pwrstat-gui.svg \
         "$pkgdir/usr/share/icons/hicolor/scalable/apps/pwrstat-gui.svg"
+    install -Dm644 /usr/share/polkit-1/actions/pwrstat-gui/com.liam-ralph.pwrstat-gui.policy \
+        "$pkgdir/usr/share/polkit-1/actions/pwrstat-gui/com.liam-ralph.pwrstat-gui.policy"
 }
 
 post_remove() {

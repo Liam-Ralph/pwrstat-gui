@@ -6,7 +6,7 @@ Summary: A GUI for CyperPower PowerPanel on Linux.
 
 License: GPLv3+
 URL: https://github.com/Liam-Ralph/pwrstat-gui
-Requires: powerpanel, qt6-qtbase >= 6.7, qt6-qtcharts >= 6.7
+Requires: powerpanel, qt6-qtbase >= 6.7, qt6-qtcharts >= 6.7, polkit
 Source0: %{name}-%{version}.tar.gz
 
 %description
@@ -18,16 +18,21 @@ A GUI for CyperPower PowerPanel on Linux.
 %autosetup
 
 %install
-install -Dm755 usr/bin/pwrstat-gui "$pkgdir/usr/bin/pwrstat-gui"
-install -Dm644 usr/share/pwrstat-gui/defaults.conf "$pkgdir/usr/share/pwrstat-gui/defaults.conf"
+install -Dm755 usr/bin/pwrstat-gui "$RPM_BUILD_ROOT/usr/bin/pwrstat-gui"
+install -Dm644 usr/share/pwrstat-gui/defaults.conf \
+    "$RPM_BUILD_ROOT/usr/share/pwrstat-gui/defaults.conf"
 install -Dm644 usr/share/applications/pwrstat-gui.desktop \
-    "$pkgdir/usr/share/applications/pwrstat-gui.desktop"
-install -Dm644 usr/share/doc/pwrstat-gui/copyright "$pkgdir/usr/share/doc/pwrstat-gui/copyright"
-install -Dm644 usr/share/doc/pwrstat-gui/README.md "$pkgdir/usr/share/doc/pwrstat-gui/README.md"
+    "$RPM_BUILD_ROOT/usr/share/applications/pwrstat-gui.desktop"
+install -Dm644 usr/share/doc/pwrstat-gui/copyright \
+    "$RPM_BUILD_ROOT/usr/share/doc/pwrstat-gui/copyright"
+install -Dm644 usr/share/doc/pwrstat-gui/README.md \
+    "$RPM_BUILD_ROOT/usr/share/doc/pwrstat-gui/README.md"
 install -Dm644 usr/share/doc/pwrstat-gui/CHANGELOG.md \
-    "$pkgdir/usr/share/doc/pwrstat-gui/CHANGELOG.md"
+    "$RPM_BUILD_ROOT/usr/share/doc/pwrstat-gui/CHANGELOG.md"
 install -Dm644 usr/share/icons/hicolor/scalable/apps/pwrstat-gui.svg \
-    "$pkgdir/usr/share/icons/hicolor/scalable/apps/pwrstat-gui.svg"
+    "$RPM_BUILD_ROOT/usr/share/icons/hicolor/scalable/apps/pwrstat-gui.svg"
+install -Dm644 /usr/share/polkit-1/actions/pwrstat-gui/com.liam-ralph.pwrstat-gui.policy \
+    "$RPM_BUILD_ROOT/usr/share/polkit-1/actions/pwrstat-gui/com.liam-ralph.pwrstat-gui.policy"
 
 %clean
 rm -rf $RPM_BUILD_ROOT
