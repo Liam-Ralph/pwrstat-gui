@@ -1,0 +1,6 @@
+#!/bin/bash
+if [[ -n $XDG_CONFIG_HOME && ! -z $XDG_CONFIG_HOME ]]; then
+    rm -f $XDG_CONFIG_HOME/pwrstat-gui.conf
+else
+    rm -f ~/.config/pwrstat-gui.conf
+fi

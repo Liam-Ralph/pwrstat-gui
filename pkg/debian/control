@@ -4,7 +4,9 @@ Section: utils
 Priority: optional
 Architecture: amd64
 Essential: no
-Depends: powerpanel, fonts-dejavu-core, pkexec
+Depends: powerpanel, libqt6core6 (>= 6.7), libqt6gui6 (>= 6.7),
+    libqt6widgets6 (>= 6.7), libqt6charts6 (>= 6.7)
+Conflicts: pwrstat-gui-lts
 Installed-Size: INSTALLED_SIZE
 Maintainer: Liam Ralph <liamralph@tutamail.com>
 Description: A GUI for CyberPower PowerPanel on Linux.

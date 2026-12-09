@@ -1,22 +1,16 @@
-# Python-generated files
-__pycache__/
-*.py[oc]
-build/
-dist/
-wheels/
-*.egg-info
+a.out
+pwrstat-gui
 
-# Virtual environments
-.venv
+/dev/test.cpp
 
-# Package files
-/data/settings.conf
-/pkg/compile-venv/
-/pkg/pwrstat-gui
-/pkg/package-build/
-*.deb
-*.rpm
-*.pkg.tar.zst
+.vscode
 
-# Settings File
-/src/data/settings.conf
+/build
+
+/pkg/usr
+/pkg/*.deb
+/pkg/*.rpm
+/pkg/*.pkg.tar.gz
+/pkg/git-loc-history_*
+/pkg/rpmbuild
+/pkg/package-build

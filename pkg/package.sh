@@ -1,69 +1,18 @@
 #!/bin/bash
 
-# Funtions
+# Parsing Flag
 
-copy_usr_resources() {
-
-    # Copy resources
-    cp -r resources/common/* $1
-    mkdir -p $1/usr/{bin/,share/pwrstat-gui/} # Empty dirs won't exist in repo
-
-    # /usr/bin
-    cp pwrstat-gui $1/usr/bin/
-
-    # /usr/share/applications
-    sed -i -e "s/VERSION/$version/g" $1/usr/share/applications/pwrstat-gui.desktop
-
-    # /usr/share/doc/pwrstat-gui
-    cp ../README.md $1/usr/share/doc/pwrstat-gui/README.md
-    cp ../CHANGELOG.md $1/usr/share/doc/pwrstat-gui/CHANGELOG.md
-
-    # /usr/share/licenses/pwrstat-gui
-    if (( $# == 1 )); then
-        mkdir -p $1/usr/share/licenses/pwrstat-gui
-        cp ../LICENSE $1/usr/share/licenses/pwrstat-gui/LICENSE
-    fi
-
-    # /usr/share/pwrstat-gui
-    cp -r ../src/data $1/usr/share/pwrstat-gui/
-    cp -r ../src/images $1/usr/share/pwrstat-gui/
-
-}
-
-
-# Parsing Flags
-
-distro_group=""
-lts_flag=false
-
-while getopts "d:l" flag; do
+build=false
+while getopts ":b" flag; do
     case $flag in
-        d) distro_group=$OPTARG ;;
-        l) lts_flag=true ;;
-        *) echo -e "Usage: ./package.sh -d <distro group (debian/fedora/arch)> [-l]"; exit 1 ;;
+        b)
+            echo "Ensuring new build."
+            build=true ;;
     esac
 done
+shift $((OPTIND - 1))
 
-# Checking for distro group argument
-
-if [ -z $distro_group ]; then
-    echo -e "Missing required distro group argument (debian, fedora, or arch)."
-    echo -e "Usage: ./package.sh -d <distro group (debian/fedora/arch)> [-l]"
-    exit 1
-fi
-
-# Removing old build if necessary
-
-rm -rf package-build
-
-# Checking for executable
-
-if [ ! -e "pwrstat-gui" ]; then
-    echo -e "\nExecutable not found, running compile.sh...\n"
-    ./compile.sh
-fi
-
-# Getting version from repo README
+# Get Program Version
 
 while read p; do
     if [[ $p == "### Version "* ]]; then
@@ -72,108 +21,121 @@ while read p; do
     fi
 done < ../README.md
 
-# Creating package structure
+# Check Argument Number
 
-case $distro_group in
+if (( $# < 1 )); then
+    echo -e "Missing required argument."
+    exit 1
+fi
 
-    debian)
+# Run build.sh
 
-        # Setting build path
-        build_path="package-build/pwrstat-gui_${version}_x86_64"
-        if [ $lts_flag == true ]; then
-            build_path="package-build/pwrstat-gui_${version}_lts_x86_64"
-        fi
+if [[ $build = true || ! -d "usr" ]]; then
+    ./build.sh
+fi
 
-        mkdir -p $build_path
+# Build Package
 
-        # Creating source
-        copy_usr_resources $build_path debian
+if [[ $1 == "debian" ]]; then
 
-        # DEBIAN
-        mkdir $build_path/DEBIAN
-        cp -r resources/debian/* $build_path/DEBIAN/
-        sed -i -e "s/VERSION/$version/g" $build_path/DEBIAN/control
-        sed -i -e "s/INSTALLED_SIZE/$(du -s $build_path/usr | awk '{print $1}')/g" \
-            $build_path/DEBIAN/control
+    # Setup Build Path
 
-        # Building package
-        dpkg -b $build_path
-        mv $build_path.deb ${build_path:14}.deb
+    if (( $# >= 2 )) && [[ $2 == "lts" ]]; then
+        build_path="pwrstat-gui-lts_${version}_x86_64"
+        control_path=control-lts
+    else
+        build_path="pwrstat-gui_${version}_x86_64"
+        control_path=control
+    fi
+    rm -rf $build_path
+    mkdir -p $build_path/DEBIAN
 
-        ;;
+    # Copy usr Directory and Debian Files
 
-    fedora)
+    cp -a usr $build_path/usr
 
-        # Setting build path
-        mkdir -p package-build/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
-        rpmbuild_path="package-build/rpmbuild"
+    cp -T debian/$control_path $build_path/DEBIAN/control
+    cp debian/postrm $build_path/postrm
+    sed -i -e "s/VERSION/$version/g" $build_path/DEBIAN/control
+    sed -i -e "s/INSTALLED_SIZE/$(du -s $build_path/usr | awk '{print $1}')/g" \
+        $build_path/DEBIAN/control
 
-        # Creating source
-        source_dir="pwrstat-gui-$version"
-        mkdir $rpmbuild_path/SOURCES/$source_dir
-        copy_usr_resources $rpmbuild_path/SOURCES/$source_dir
-        cd $rpmbuild_path/SOURCES/
-        tar -czf $source_dir.tar.gz $source_dir
-        cd ../../../
+    # Package
 
-        # SPECS
-        cp resources/fedora/pwrstat-gui.spec $rpmbuild_path/SPECS/pwrstat-gui.spec
-        sed -i -e "s/VERSION/$version/g" $rpmbuild_path/SPECS/pwrstat-gui.spec
+    if [[ -f "${build_path}.deb" ]]; then
+        rm -f $build_path.deb
+    fi
+    dpkg -b $build_path
+    rm -rf $build_path
 
-        # Backing up any existing rpmbuild
-        if [ -e "~/rpmbuild" ]; then
-            mv ~/rpmbuild ~/rpmbuild-backup
-        fi
+elif [[ $1 == "fedora" ]]; then
 
-        # Building package
-        mv $rpmbuild_path ~/rpmbuild/
-        cd ~/rpmbuild/
-        rpmbuild -bb SPECS/pwrstat-gui.spec
-        cd -
-        mv ~/rpmbuild/ $rpmbuild_path
-        if [ $lts_flag == true ]; then
-            mv $rpmbuild_path/RPMS/x86_64/pwrstat-gui-*.rpm ./pwrstat-gui_${version}_lts_x86_64.rpm
-        else
-            mv $rpmbuild_path/RPMS/x86_64/pwrstat-gui-*.rpm ./pwrstat-gui_${version}_x86_64.rpm
-        fi
+    # Setup Build Path
 
-        ;;
+    build_path="rpmbuild"
+    rm -rf $build_path
+    source_dir=pwrstat-gui-$version
+    mkdir -p $build_path/{BUILD,RPMS,SOURCES/${source_dir},SPECS,SRPMS}
 
-    arch)
+    # Copy usr Directory and Spec File
 
-        # Setting build path
-        build_path="package-build"
-        mkdir $build_path
+    cp -a usr $build_path/SOURCES/$source_dir/usr
+    cd $build_path/SOURCES/
+    tar -czf $source_dir.tar.gz $source_dir
+    cd ../../
 
-        # Creating source
-        mkdir $build_path/pwrstat-gui-$version
-        copy_usr_resources $build_path/pwrstat-gui-$version
-        cd $build_path
-        tar -czf pwrstat-gui-$version.tar.gz pwrstat-gui-$version
-        rm -rf pwrstat-gui-$version
-        cd ..
+    cp fedora/pwrstat-gui.spec $build_path/SPECS/pwrstat-gui.spec
+    sed -i -e "s/VERSION/$version/g" $build_path/SPECS/pwrstat-gui.spec
 
-        # PKGBUILD
-        cp resources/arch/PKGBUILD $build_path/PKGBUILD
-        sed -i -e "s/VERSION/$version/g" $build_path/PKGBUILD
-        sha256sum=$(sha256sum $build_path/pwrstat-gui-$version.tar.gz | awk '{print $1}')
-        sed -i -e "s/SHA256SUM/$sha256sum/g" $build_path/PKGBUILD
+    # Build and Copy Package
 
-        # Building package
-        cd $build_path
-        makepkg
-        cd ..
-        if [ $lts_flag == true ]; then
-            mv $build_path/pwrstat-gui-${version}*.pkg.tar.zst ./pwrstat-gui_${version}_lts_x86_64.pkg.tar.zst
-        else
-            mv $build_path/pwrstat-gui-${version}*.pkg.tar.zst ./pwrstat-gui_${version}_x86_64.pkg.tar.zst
-        fi
+    if [[ -e "~/rpmbuild" ]]; then
+        mv ~/rpmbuild ~/rpmbuild-backup
+    fi
 
-        ;;
+    mv $build_path ~/rpmbuild/
+    cd ~/rpmbuild/
+    rpmbuild -bb SPECS/pwrstat-gui.spec
+    cd -
+    mv ~/rpmbuild/ $build_path
+    mv $build_path/RPMS/x86_64/pwrstat-gui-*.rpm ./pwrstat-gui_${version}_x86_64.rpm
+    rm -rf $build_path
 
-    *)
-        echo -e "\nInvalid distro group argument (must be debian, fedora, or arch).\n"
-        exit 1
-        ;;
+elif [[ $1 == "arch" ]]; then
 
-esac
+    # Setup Build Path
+
+    build_path="package-build"
+    rm -rf $build_path
+    mkdir -p $build_path/pwrstat-gui-$version
+
+    # Copy usr Directory and PKGBUILD
+
+    cp -a usr $build_path/pwrstat-gui-$version/usr
+    cd $build_path
+    tar -czf pwrstat-gui-$version.tar.gz pwrstat-gui-$version
+    rm -rf pwrstat-gui-$version
+    cd ..
+
+    cp arch/PKGBUILD $build_path/PKGBUILD
+    sed -i -e "s/VERSION/$version/g" $build_path/PKGBUILD
+    sha256sum=$(sha256sum $build_path/pwrstat-gui-$version.tar.gz | awk '{print $1}')
+    sed -i -e "s/SHA256SUM/$sha256sum/g" $build_path/PKGBUILD
+
+    # Package
+
+    cd $build_path
+    makepkg
+    cd ..
+    mv $build_path/pwrstat-gui-${version}*.pkg.tar.zst \
+        ./pwrstat-gui_${version}_x86_64.pkg.tar.zst
+    rm -rf $build_path
+
+else
+
+    # Unknown Distro
+
+    echo -e "Unknown argument, must be \"debian\", \"fedora\", or \"arch\"."
+    exit 1
+
+fi

@@ -1,0 +1,43 @@
+# Maintainer: Liam Ralph <liamralph@tutamail.com>
+pkgname=pwrstat-gui
+pkgver=VERSION
+pkgrel=1
+pkgdesc="A GUI for CyperPower PowerPanel on Linux."
+arch=(x86_64)
+url="https://github.com/liam-ralph/pwrstat-gui"
+license=("GPL-3.0-or-later")
+depends=("qt6-base>=6.7" "qt6-charts>=6.7" licenses)
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=(SHA256SUM)
+
+package() {
+    cd "$pkgname-$pkgver"
+    install -Dm755 usr/bin/pwrstat-gui "$pkgdir/usr/bin/pwrstat-gui"
+    install -Dm644 usr/share/pwrstat-gui/defaults.conf "$pkgdir/usr/share/pwrstat-gui/defaults.conf"
+    install -Dm644 usr/share/applications/pwrstat-gui.desktop \
+        "$pkgdir/usr/share/applications/pwrstat-gui.desktop"
+    install -Dm644 usr/share/doc/pwrstat-gui/copyright "$pkgdir/usr/share/doc/pwrstat-gui/copyright"
+    install -Dm644 usr/share/doc/pwrstat-gui/README.md "$pkgdir/usr/share/doc/pwrstat-gui/README.md"
+    install -Dm644 usr/share/doc/pwrstat-gui/CHANGELOG.md \
+        "$pkgdir/usr/share/doc/pwrstat-gui/CHANGELOG.md"
+    install -Dm644 usr/share/icons/hicolor/scalable/apps/pwrstat-gui.svg \
+        "$pkgdir/usr/share/icons/hicolor/scalable/apps/pwrstat-gui.svg"
+}
+
+post_remove() {
+    if [[ -n $XDG_CONFIG_HOME && ! -z $XDG_CONFIG_HOME ]]; then
+        rm -f $XDG_CONFIG_HOME/pwrstat-gui.conf
+    else
+        rm -f ~/.config/pwrstat-gui.conf
+    fi
+}
+
+post_upgrade() {
+    if [[ $1 == "1."* ]]; then
+        if [[ -n $XDG_CONFIG_HOME && ! -z $XDG_CONFIG_HOME ]]; then
+            rm -f $XDG_CONFIG_HOME/pwrstat-gui.conf
+        else
+            rm -f ~/.config/pwrstat-gui.conf
+        fi
+    fi
+}
