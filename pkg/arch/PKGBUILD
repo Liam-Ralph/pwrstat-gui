@@ -7,6 +7,11 @@ arch=(x86_64)
 url="https://github.com/liam-ralph/pwrstat-gui"
 license=("GPL-3.0-or-later")
 depends=("qt6-base>=6.7" "qt6-charts>=6.7" polkit licenses)
+optdepends=(
+    "polkit-kde-agent: Auth prompts, install this or another one listed"
+    "hyprpolkitagent" "lxqt-policykit" "lxsession" "mate-polkit" "polkit-gmone"
+    "pantheon-polkit-agent" "soteria-git" "xfce-polkit"
+)
 source=("$pkgname-$pkgver.tar.gz")
 sha256sums=(SHA256SUM)
 

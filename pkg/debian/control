@@ -6,6 +6,7 @@ Architecture: amd64
 Essential: no
 Depends: powerpanel, libqt6core6 (>= 6.7), libqt6gui6 (>= 6.7),
     libqt6widgets6 (>= 6.7), libqt6charts6 (>= 6.7), pkexec | policykit-1
+Recommends: policykit-1-gnome | polkit-kde-agent-1 | lxqt-policykit
 Conflicts: pwrstat-gui-lts
 Installed-Size: INSTALLED_SIZE
 Maintainer: Liam Ralph <liamralph@tutamail.com>

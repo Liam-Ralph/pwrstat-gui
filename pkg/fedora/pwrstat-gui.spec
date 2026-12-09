@@ -7,6 +7,7 @@ Summary: A GUI for CyperPower PowerPanel on Linux.
 License: GPLv3+
 URL: https://github.com/Liam-Ralph/pwrstat-gui
 Requires: powerpanel, qt6-qtbase >= 6.7, qt6-qtcharts >= 6.7, polkit
+Recommends: (polkit-kde or polkit-gnome or mate-polkit)
 Source0: %{name}-%{version}.tar.gz
 
 %description
