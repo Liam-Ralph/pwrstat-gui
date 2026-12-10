@@ -11,8 +11,6 @@ qt_standard_project_setup()
 
 qt_add_executable(pwrstat-gui
     src/pwrstat-gui.cpp
-    src/constants.hpp
-    src/constants.cpp
     src/mainwindow.hpp
     src/mainwindow.cpp
     src/infowindow.hpp
