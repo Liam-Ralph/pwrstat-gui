@@ -7,6 +7,8 @@
 
 #include <QMainWindow>
 
+#include <QtCharts/QChartView>
+
 #include <filesystem>
 #include <fstream>
 
@@ -23,17 +25,28 @@ class MainWindow : public QMainWindow {
 
         MainWindow();
 
+        // Variables
+
+        bool init_successful;
+
     private:
 
         // Functions
 
         bool open_config_file_read(std::ifstream *file);
+        void show_info();
+        bool is_dark_mode();
 
         // Variables
 
         std::filesystem::path path_config;
+
         double sampling_interval;
         std::filesystem::path log_path;
+
+        double logging;
+
+        QChartView *chart_view;
 
     // Signals
 

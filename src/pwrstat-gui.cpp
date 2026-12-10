@@ -27,6 +27,8 @@ int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
 
     MainWindow window;
+    if (!window.init_successful)
+        return 1;
     window.show();
 
     return app.exec();

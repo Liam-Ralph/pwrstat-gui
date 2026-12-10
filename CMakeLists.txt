@@ -13,8 +13,6 @@ qt_add_executable(pwrstat-gui
     src/pwrstat-gui.cpp
     src/mainwindow.hpp
     src/mainwindow.cpp
-    src/infowindow.hpp
-    src/infowindow.cpp
 )
 
 target_link_libraries(
