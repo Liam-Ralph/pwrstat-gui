@@ -3,6 +3,7 @@
 #include "mainwindow.hpp"
 
 #include <QHBoxLayout>
+#include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -118,6 +119,51 @@ MainWindow::MainWindow() : QMainWindow() {
     // Left Sidebar
 
     QVBoxLayout *layout_left = new QVBoxLayout();
+
+    QVBoxLayout *layout_left_left = new QVBoxLayout();
+    const QString style_sheet = "QLabel { color: red; }";
+
+    QLabel *state_label = new QLabel("State");
+    state_label->setStyleSheet(style_sheet);
+    state_label->setAlignment(Qt::AlignRight);
+    layout_left_left->addWidget(state_label);
+
+    QLabel *utility_voltage_label = new QLabel("Utility Voltage");
+    utility_voltage_label->setStyleSheet(style_sheet);
+    utility_voltage_label->setAlignment(Qt::AlignRight);
+    layout_left_left->addWidget(utility_voltage_label);
+
+    QLabel *output_voltage_label = new QLabel("Output Voltage");
+    output_voltage_label->setStyleSheet(style_sheet);
+    output_voltage_label->setAlignment(Qt::AlignRight);
+    layout_left_left->addWidget(output_voltage_label);
+
+    QLabel *battery_capacity_label = new QLabel("Battery Capacity");
+    battery_capacity_label->setStyleSheet(style_sheet);
+    battery_capacity_label->setAlignment(Qt::AlignRight);
+    layout_left_left->addWidget(battery_capacity_label);
+
+    QLabel *remaining_runtime_label = new QLabel("Remaining Runtime");
+    remaining_runtime_label->setStyleSheet(style_sheet);
+    remaining_runtime_label->setAlignment(Qt::AlignRight);
+    layout_left_left->addWidget(remaining_runtime_label);
+
+    QLabel *load_watts_label = new QLabel("Load (Watts)");
+    load_watts_label->setStyleSheet(style_sheet);
+    load_watts_label->setAlignment(Qt::AlignRight);
+    layout_left_left->addWidget(load_watts_label);
+
+    QLabel *load_pct_label = new QLabel("Load (%)");
+    load_pct_label->setStyleSheet(style_sheet);
+    load_pct_label->setAlignment(Qt::AlignRight);
+    layout_left_left->addWidget(load_pct_label);
+
+    layout_left_left->setAlignment(Qt::AlignTop); // Qt::AlignTop | Qt::AlignRight doesn't work
+    layout_left->addLayout(layout_left_left);
+
+    QVBoxLayout *layout_left_right = new QVBoxLayout();
+
+    layout_left->addLayout(layout_left_right);
 
     layout_middle->addLayout(layout_left);
 

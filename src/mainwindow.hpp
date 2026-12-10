@@ -46,6 +46,15 @@ class MainWindow : public QMainWindow {
 
         double logging;
 
+        std::string state;
+        bool connected;
+        int utility_voltage;
+        int output_voltage;
+        int battery_capacity;
+        int remaining_runtime;
+        int load_watts;
+        int max_watts;
+
         QChartView *chart_view;
 
     // Signals
