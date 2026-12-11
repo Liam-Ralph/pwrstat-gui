@@ -5,6 +5,7 @@
 
 // Includes
 
+#include <QLabel>
 #include <QMainWindow>
 
 #include <QtCharts/QChartView>
@@ -54,6 +55,14 @@ class MainWindow : public QMainWindow {
         int remaining_runtime;
         int load_watts;
         int max_watts;
+
+        QLabel *state_value_label;
+        QLabel *utility_voltage_value_label;
+        QLabel *output_voltage_value_label;
+        QLabel *battery_capacity_value_label;
+        QLabel *remaining_runtime_value_label;
+        QLabel *load_watts_value_label;
+        QLabel *load_pct_value_label;
 
         QChartView *chart_view;
 

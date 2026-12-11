@@ -138,6 +138,8 @@ MainWindow::MainWindow() : QMainWindow() {
 
     QHBoxLayout *layout_left = new QHBoxLayout();
 
+    // Left Sidebar Description Labels
+
     QVBoxLayout *layout_left_left = new QVBoxLayout();
     const QString style_sheet = "QLabel { font-size: 16px; }";
 
@@ -177,8 +179,46 @@ MainWindow::MainWindow() : QMainWindow() {
     layout_left_left->setAlignment(Qt::AlignTop); // Qt::AlignTop | Qt::AlignRight doesn't work
     layout_left->addLayout(layout_left_left);
 
+    // Left Sidebar Value Labels
+
     QVBoxLayout *layout_left_right = new QVBoxLayout();
 
+    state_value_label = new QLabel("Unknown");
+    state_value_label->setStyleSheet(style_sheet);
+    state_value_label->setAlignment(Qt::AlignHCenter);
+    layout_left_right->addWidget(state_value_label);
+
+    utility_voltage_value_label = new QLabel("N/A");
+    utility_voltage_value_label->setStyleSheet(style_sheet);
+    utility_voltage_value_label->setAlignment(Qt::AlignHCenter);
+    layout_left_right->addWidget(utility_voltage_value_label);
+
+    output_voltage_value_label = new QLabel("N/A");
+    output_voltage_value_label->setStyleSheet(style_sheet);
+    output_voltage_value_label->setAlignment(Qt::AlignHCenter);
+    layout_left_right->addWidget(output_voltage_value_label);
+
+    battery_capacity_value_label = new QLabel("N/A");
+    battery_capacity_value_label->setStyleSheet(style_sheet);
+    battery_capacity_value_label->setAlignment(Qt::AlignHCenter);
+    layout_left_right->addWidget(battery_capacity_value_label);
+
+    remaining_runtime_value_label = new QLabel("N/A");
+    remaining_runtime_value_label->setStyleSheet(style_sheet);
+    remaining_runtime_value_label->setAlignment(Qt::AlignHCenter);
+    layout_left_right->addWidget(remaining_runtime_value_label);
+
+    load_watts_value_label = new QLabel("N/A");
+    load_watts_value_label->setStyleSheet(style_sheet);
+    load_watts_value_label->setAlignment(Qt::AlignHCenter);
+    layout_left_right->addWidget(load_watts_value_label);
+
+    load_pct_value_label = new QLabel("N/A");
+    load_pct_value_label->setStyleSheet(style_sheet);
+    load_pct_value_label->setAlignment(Qt::AlignHCenter);
+    layout_left_right->addWidget(load_pct_value_label);
+
+    layout_left_right->setAlignment(Qt::AlignTop);
     layout_left->addLayout(layout_left_right);
 
     layout_middle->addLayout(layout_left);
@@ -207,7 +247,10 @@ MainWindow::MainWindow() : QMainWindow() {
 
     // Version
 
-    layout_bottom->addWidget(new QLabel(QString::fromStdString("v" + version)), 0, Qt::AlignRight | Qt::AlignBottom);
+    layout_bottom->addWidget(
+        new QLabel(QString::fromStdString("v" + version)),
+        0, Qt::AlignRight | Qt::AlignBottom
+    );
 
     layout_back->addLayout(layout_bottom);
 
