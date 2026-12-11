@@ -26,8 +26,10 @@ using namespace std;
 
 #define RELEASE_PATHS false
 #if RELEASE_PATHS
+    #define PATH_DOC "/usr/share/doc/pwrstat-gui"
     #define PATH_LOGO "/usr/share/icons/hicolor/scalable/apps/pwrstat-gui.svg"
 #else
+    #define PATH_DOC ".."
     #define PATH_LOGO "../logo.svg"
 #endif
 
@@ -61,15 +63,39 @@ MainWindow::MainWindow() : QMainWindow() {
             path_config = string(xdg_config_home) + "/pwrstat-gui.conf";
         }
     }
+
+    // Get Project Info
+
+    string released = "Unknown";
+    string version = "Unknown";
+    string updated = "Unknown";
+    const filesystem::path path_readme = string(PATH_DOC) + "/README.md";
+    ifstream file_readme(path_readme);
+    if (!file_readme.is_open()) {
+        show_warning(
+            "Error Opening README.md",
+            "Error opening file " + path_readme.string() + "."
+        );
+    } else {
+        string line;
+        getline(file_readme, line);
+        getline(file_readme, released);
+        released = released.substr(13);
+        getline(file_readme, version);
+        version = version.substr(12);
+        getline(file_readme, updated);
+        updated = updated.substr(12);
+        file_readme.close();
+    }
     
     // Get Settings
 
-    ifstream file;
+    ifstream file_config;
     sampling_interval = -1;
     log_path = filesystem::path {};
-    if (open_config_file_read(&file)) {
+    if (open_config_file_read(&file_config)) {
         string line;
-        while (getline(file, line)) {
+        while (getline(file_config, line)) {
             if (line.starts_with("sampling-interval=")) {
                 try {
                     sampling_interval = stod(line.substr(18));
@@ -104,59 +130,49 @@ MainWindow::MainWindow() : QMainWindow() {
     setCentralWidget(window);
     QVBoxLayout *layout_back = new QVBoxLayout(window);
 
-    // Top
-
-    // Info Button
-
-    QPushButton *info_button = new QPushButton("Info");
-    connect(info_button, &QPushButton::clicked, this, &MainWindow::show_info);
-    layout_back->addWidget(info_button, 0, Qt::AlignRight);
-
     // Middle
 
     QHBoxLayout *layout_middle = new QHBoxLayout();
 
     // Left Sidebar
 
-    QVBoxLayout *layout_left = new QVBoxLayout();
+    QHBoxLayout *layout_left = new QHBoxLayout();
 
     QVBoxLayout *layout_left_left = new QVBoxLayout();
-    const QString style_sheet = "QLabel { color: red; }";
+    const QString style_sheet = "QLabel { font-size: 16px; }";
 
     QLabel *state_label = new QLabel("State");
     state_label->setStyleSheet(style_sheet);
-    state_label->setAlignment(Qt::AlignRight);
-    layout_left_left->addWidget(state_label);
+    layout_left_left->addWidget(state_label, 0, Qt::AlignRight);
 
     QLabel *utility_voltage_label = new QLabel("Utility Voltage");
     utility_voltage_label->setStyleSheet(style_sheet);
-    utility_voltage_label->setAlignment(Qt::AlignRight);
-    layout_left_left->addWidget(utility_voltage_label);
+    layout_left_left->addWidget(utility_voltage_label, 0, Qt::AlignRight);
 
     QLabel *output_voltage_label = new QLabel("Output Voltage");
     output_voltage_label->setStyleSheet(style_sheet);
     output_voltage_label->setAlignment(Qt::AlignRight);
-    layout_left_left->addWidget(output_voltage_label);
+    layout_left_left->addWidget(output_voltage_label, 0, Qt::AlignRight);
 
     QLabel *battery_capacity_label = new QLabel("Battery Capacity");
     battery_capacity_label->setStyleSheet(style_sheet);
     battery_capacity_label->setAlignment(Qt::AlignRight);
-    layout_left_left->addWidget(battery_capacity_label);
+    layout_left_left->addWidget(battery_capacity_label, 0, Qt::AlignRight);
 
     QLabel *remaining_runtime_label = new QLabel("Remaining Runtime");
     remaining_runtime_label->setStyleSheet(style_sheet);
     remaining_runtime_label->setAlignment(Qt::AlignRight);
-    layout_left_left->addWidget(remaining_runtime_label);
+    layout_left_left->addWidget(remaining_runtime_label, 0, Qt::AlignRight);
 
     QLabel *load_watts_label = new QLabel("Load (Watts)");
     load_watts_label->setStyleSheet(style_sheet);
     load_watts_label->setAlignment(Qt::AlignRight);
-    layout_left_left->addWidget(load_watts_label);
+    layout_left_left->addWidget(load_watts_label, 0, Qt::AlignRight);
 
     QLabel *load_pct_label = new QLabel("Load (%)");
     load_pct_label->setStyleSheet(style_sheet);
     load_pct_label->setAlignment(Qt::AlignRight);
-    layout_left_left->addWidget(load_pct_label);
+    layout_left_left->addWidget(load_pct_label, 0, Qt::AlignRight);
 
     layout_left_left->setAlignment(Qt::AlignTop); // Qt::AlignTop | Qt::AlignRight doesn't work
     layout_left->addLayout(layout_left_left);
@@ -178,6 +194,22 @@ MainWindow::MainWindow() : QMainWindow() {
     layout_middle->addWidget(chart_view);
 
     layout_back->addLayout(layout_middle);
+
+    // Bottom
+
+    QHBoxLayout *layout_bottom = new QHBoxLayout();
+
+    // Info Button
+
+    QPushButton *info_button = new QPushButton("Info");
+    connect(info_button, &QPushButton::clicked, this, &MainWindow::show_info);
+    layout_bottom->addWidget(info_button, 0, Qt::AlignLeft);
+
+    // Version
+
+    layout_bottom->addWidget(new QLabel(QString::fromStdString("v" + version)), 0, Qt::AlignRight | Qt::AlignBottom);
+
+    layout_back->addLayout(layout_bottom);
 
 }
 
