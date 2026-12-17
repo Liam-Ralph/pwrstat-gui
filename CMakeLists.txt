@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(git-loc-history VERSION 2.0.0 LANGUAGES CXX)
+project(git-loc-history LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_AUTOMOC ON)
